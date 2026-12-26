@@ -1,18 +1,68 @@
-# ink-mouse
+<div align="center">
 
-一只极简手绘墨线风格的网页交互鼠鼠组件。零运行时依赖，纯内联 SVG + 程序化物理动画，天然适配浅色/深色主题。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/logo-light.svg" />
+  <img src="./assets/logo-light.svg" alt="ink-mouse logo" width="112" />
+</picture>
 
-支持 **原生 JS/TS**、**Web Component (`<ink-mouse>`)**、**Vue 3**、**React** 以及单行 `<script>` 标签引入。
+<h1>ink-mouse</h1>
+
+<p>
+  一只极简手绘墨线风格的网页交互鼠鼠组件 · 零运行时依赖 · 内联 SVG + 物理程序化动画
+</p>
+
+<p>
+  <a href="https://diudiusloth.github.io/ink-mouse/">
+    <img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-111111?style=flat-square&logo=github" alt="Live Demo" />
+  </a>
+  <img src="https://img.shields.io/badge/dependencies-0-111111?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/gzip-~6.8%20KB-111111?style=flat-square" alt="Bundle Size" />
+  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Frameworks-Vanilla%20%7C%20Web%20Component%20%7C%20Vue%203%20%7C%20React-444444?style=flat-square" alt="Supported Frameworks" />
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/github/license/diudiusloth/ink-mouse?style=flat-square&color=111111" alt="MIT License" />
+  </a>
+</p>
+
+<p>
+  <a href="https://diudiusloth.github.io/ink-mouse/">在线演示</a>
+  ·
+  <a href="#特性">特性</a>
+  ·
+  <a href="#快速使用">快速使用</a>
+  ·
+  <a href="#配置项inkmouseoptions">API 文档</a>
+  ·
+  <a href="#演示页部署">演示页部署</a>
+</p>
+
+<br />
+
+<img src="./assets/demo.gif" alt="ink-mouse 交互动画演示" width="720" />
+
+</div>
+
+---
+
+## 主题与状态预览
+
+天然通过 CSS 变量（`currentColor` / `--ink` / `--bg`）适配浅色与深色模式，无需引入额外样式表：
+
+<div align="center">
+  <img src="./assets/preview-themes.png" alt="浅色与深色模式状态预览" width="860" />
+</div>
 
 ## 特性
 
-- **极简手绘 SVG**：纯矢量线条，自动跟随 `currentColor` / `--ink` / `--bg` 适配浅色与深色模式，无需引入额外 CSS。
-- **程序化微动画**：6 节点物理链条尾巴（奔跑甩尾、停下卷尾轻摇）、小碎步摇摆、平滑转向、眨眼、抖耳、抽鼻。
-- **自然交互状态机**：
-  - **警觉 & 躲避**：光标移动靠近时先警觉停顿（`!`），再加速逃跑并沿墙切线绕开，避免卡死墙角；被逼到死角会缩着发抖。
-  - **静止嗅探**：光标静止不动时不退避，停留超过 3 秒后鼠鼠会冒 `?` 慢慢凑近闻；光标一旦再次移动立刻受惊窜逃。
-  - **点击投喂**：点击空白处掉落小点心，鼠鼠会跑过来啃掉（自动忽略按钮、链接、输入框等交互元素）。
-- **无侵入体验**：`pointer-events: none` 不阻挡正文阅读与点击；自动尊重系统 `prefers-reduced-motion: reduce`。
+- **零依赖轻量体积**：核心纯原生 TypeScript + 内联 SVG，gzip 后仅 ~6.8 KB，不依赖 Canvas/Lottie/Rive 运行时。
+- **物理程序化动画**：6 节点链条物理尾巴（奔跑惯性甩尾、停下自动卷尾轻摇）、平滑转向、小碎步摇摆、受惊微拉伸、待机眨眼/抖耳/抽鼻。
+- **灵动的交互状态机**：
+  - **警觉与躲避**：光标移动靠近时先警觉停顿（`!`），进入内圈后加速逃跑并沿边缘切线绕开防卡墙；被逼入死角会缩着发抖。
+  - **静止好奇嗅探**：光标静止不动时不退避，停留超过 3 秒后鼠鼠冒 `?` 慢慢凑近嗅探；光标一动立刻吓跑。
+  - **点击投喂点心**：点击空白区域掉落小点心，鼠鼠会主动奔过去啃掉（自动忽略按钮、链接、输入框等交互元素）。
+- **无侵入阅读体验**：SVG 舞台默认 `pointer-events: none`，不阻挡文字选中与页面交互；自动响应系统 `prefers-reduced-motion: reduce`。
+- **全生态开箱即用**：同时提供原生 API、Web Component (`<ink-mouse>`)、Vue 3、React 及单文件 `<script>` CDN 产物。
 
 ## 安装
 
@@ -20,6 +70,8 @@
 pnpm add ink-mouse
 # 或
 npm install ink-mouse
+# 或
+yarn add ink-mouse
 ```
 
 ## 快速使用
@@ -32,13 +84,13 @@ import { createInkMouse } from 'ink-mouse';
 const mouse = createInkMouse({
   mode: 'flee',
   scale: 0.85,
-  opacity: 0.35,
+  opacity: 0.35, // 作为博客背景推荐 0.25 ~ 0.4
 });
 
-// 动态修改配置
-mouse.update({ mode: 'follow', opacity: 0.8 });
+// 运行时热更新配置（无需重建）
+mouse.update({ mode: 'follow', opacity: 0.85 });
 
-// 清理销毁
+// 页面卸载时清理 DOM 与事件监听
 mouse.destroy();
 ```
 
@@ -73,26 +125,24 @@ registerInkMouseElement();
 ```
 
 ```html
+<!-- 全屏背景模式 -->
 <ink-mouse mode="flee" scale="0.85" opacity="0.35"></ink-mouse>
-```
 
-也可以给元素加上 `scoped` 属性，把活动范围限制在父容器内：
-
-```html
+<!-- 加上 scoped 可将活动范围限制在父容器内 -->
 <section style="position: relative; height: 360px;">
   <ink-mouse scoped mode="flee" opacity="0.6"></ink-mouse>
 </section>
 ```
 
-### 5. 单行 `<script>` 引入（静态博客 / Hexo / Hugo）
+### 5. 单行 `<script>` 引入（适合 Hexo / Hugo / 静态页）
 
-构建产物包含 `dist/ink-mouse.global.js`：
+构建产物自带 `dist/ink-mouse.global.js`（约 18.8 KB）：
 
 ```html
-<!-- 方式 A：自动启动 -->
+<!-- 方式 A：零配置自动启动 -->
 <script src="./dist/ink-mouse.global.js" data-autostart data-opacity="0.35"></script>
 
-<!-- 方式 B：使用自定义标签或全局 API -->
+<!-- 方式 B：使用自定义标签或全局 window.InkMouse -->
 <script src="./dist/ink-mouse.global.js"></script>
 <ink-mouse mode="flee" opacity="0.35"></ink-mouse>
 ```
@@ -112,6 +162,7 @@ registerInkMouseElement();
 | `alertRadius` | `number` | `180` | 警觉外圈半径（px） |
 | `fleeRadius` | `number` | `115` | 逃跑内圈半径（px） |
 | `curiousDelay` | `number` | `3.0` | 光标静止多少秒后鼠鼠会好奇凑近 |
+| `maxCrumbs` | `number` | `6` | 舞台上最多同时存在的点心数 |
 | `enableCrumbs` | `boolean` | `true` | 是否开启点击空白处投喂小点心 |
 | `crumbIgnoreSelector` | `string` | `a, button, input, ...` | 点击时不触发投喂的元素选择器 |
 | `showEmotes` | `boolean` | `true` | 是否显示头顶的 `!` / `?` 符号 |
@@ -121,32 +172,50 @@ registerInkMouseElement();
 
 ## 实例方法（`InkMouseInstance`）
 
-- `update(options)`：热更新配置（无需重建）
-- `addMouse(x?, y?)` / `removeMouse()`：动态增减鼠鼠
-- `reset(count?)`：清空点心并重置鼠鼠数量
-- `dropCrumb(x, y)` / `clearCrumbs()`：手动投放或清空点心
-- `pause()` / `resume()`：暂停或恢复动画
-- `getStates()`：获取所有鼠鼠当前状态
-- `destroy()`：销毁 DOM 并清理全部事件监听
+| 方法 | 说明 |
+| --- | --- |
+| `update(options)` | 动态热更新配置（模式、大小、透明度、颜色、调试开关等） |
+| `addMouse(x?, y?)` | 新增一只鼠鼠（最多 12 只，多只之间自动保持间距） |
+| `removeMouse()` | 移除最近添加的一只鼠鼠 |
+| `reset(count?)` | 清空点心并重置鼠鼠数量（默认 `1`） |
+| `dropCrumb(x, y)` | 在指定坐标手动投放一颗小点心 |
+| `clearCrumbs()` | 清空当前所有点心 |
+| `pause()` / `resume()` | 暂停或恢复动画循环与显示 |
+| `getStates()` | 返回所有鼠鼠当前的状态数组 |
+| `destroy()` | 卸载 SVG DOM 并清理全部事件监听与动画帧 |
+
+## 演示页部署
+
+仓库已内置 GitHub Actions 自动部署配置 [`.github/workflows/pages.yml`](./.github/workflows/pages.yml)：
+
+1. 将代码推送到 `main` 分支；
+2. 打开 GitHub 仓库的 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**；
+3. 等待 Workflow 运行完成后即可通过 `https://diudiusloth.github.io/ink-mouse/` 访问在线演示页。
+
+你也可以零配置一键导入到 **Vercel**、**Cloudflare Pages** 或 **Netlify**（构建命令填 `pnpm build:demo`，输出目录填 `dist-demo`）。
 
 ## 本地开发与构建
 
 ```bash
 pnpm install
 
-# 启动交互演示页 (http://localhost:5174)
+# 启动本地交互演示页 (http://localhost:5174)
 pnpm dev
 
-# 类型检查
+# TypeScript 类型检查
 pnpm typecheck
 
 # 构建组件库产物 (dist/)
 pnpm build
 
-# 构建静态演示页 (dist-demo/，可直接部署到 GitHub Pages)
+# 构建静态演示页 (dist-demo/)
 pnpm build:demo
 ```
 
+## Contributing
+
+欢迎提交 Issue 或 Pull Request 一起完善更多可爱动作和交互彩蛋（例如打盹 `Zzz`、自定义造型皮肤等）。
+
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) © 2026 [diudiusloth](https://github.com/diudiusloth)

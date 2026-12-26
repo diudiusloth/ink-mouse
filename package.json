@@ -15,6 +15,14 @@
     "blog"
   ],
   "license": "MIT",
+  "homepage": "https://diudiusloth.github.io/ink-mouse/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/diudiusloth/ink-mouse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/diudiusloth/ink-mouse/issues"
+  },
   "type": "module",
   "files": [
     "dist",
