@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ink-mouse · Minimalist SVG Mouse Companion</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --ink: #111111;
+        --muted: #666666;
+        --line: #e5e5e5;
+        --panel: rgba(255, 255, 255, 0.88);
+        --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        color-scheme: light;
+      }
+
+      html[data-theme='dark'] {
+        --bg: #111111;
+        --ink: #f3f3f3;
+        --muted: #9e9e9e;
+        --line: #2a2a2a;
+        --panel: rgba(22, 22, 22, 0.88);
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        transition: background 0.25s ease, color 0.25s ease;
+        user-select: none;
+      }
+
+      .hint-bar {
+        position: fixed;
+        top: 1.25rem;
+        left: 1.5rem;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.88rem;
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      .hint-bar strong {
+        color: var(--ink);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .hint-sep {
+        opacity: 0.35;
+      }
+
+      .status-pill {
+        position: fixed;
+        top: 1.25rem;
+        right: 1.5rem;
+        z-index: 10;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+        backdrop-filter: blur(8px);
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ink);
+      }
+
+      .mock-blog {
+        position: relative;
+        z-index: 2;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 5.5rem 2rem 4rem;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+
+      body.show-blog .mock-blog {
+        opacity: 1;
+        transform: none;
+      }
+
+      .mock-blog h1 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 560;
+        letter-spacing: -0.03em;
+        margin: 0 0 0.75rem;
+      }
+
+      .mock-blog .meta {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin-bottom: 1.75rem;
+      }
+
+      .mock-blog p {
+        font-size: 1.05rem;
+        line-height: 1.85;
+        margin: 0 0 1.2rem;
+        opacity: 0.9;
+      }
+
+      .controls {
+        position: fixed;
+        left: 50%;
+        bottom: 1.25rem;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem 0.7rem;
+        max-width: calc(100vw - 2rem);
+        padding: 0.58rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+        backdrop-filter: blur(10px);
+        font-size: 0.84rem;
+      }
+
+      .ctrl-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+
+      .ctrl-divider {
+        width: 1px;
+        height: 16px;
+        background: var(--line);
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        padding: 0.28rem 0.62rem;
+        border-radius: 999px;
+        cursor: pointer;
+        font: inherit;
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+
+      .btn:hover {
+        color: var(--ink);
+        background: color-mix(in srgb, var(--ink) 7%, transparent);
+      }
+
+      .btn.active {
+        color: var(--bg);
+        background: var(--ink);
+      }
+
+      .slider-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      .slider-label input[type='range'] {
+        width: 66px;
+        accent-color: var(--ink);
+        cursor: pointer;
+      }
+
+      @media (max-width: 720px) {
+        .controls {
+          border-radius: 16px;
+          padding: 0.55rem 0.7rem;
+        }
+        .status-pill {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hint-bar">
+      <strong>ink-mouse</strong>
+      <span class="hint-sep">·</span>
+      <span>靠近会躲避</span>
+      <span class="hint-sep">·</span>
+      <span>光标静止 3 秒会凑近闻</span>
+      <span class="hint-sep">·</span>
+      <span>点击空白处投喂点心</span>
+    </header>
+
+    <div class="status-pill" data-ink-mouse-ignore>
+      <span class="status-dot"></span>
+      <span id="stateLabel">idle</span>
+    </div>
+
+    <article class="mock-blog" aria-hidden="true">
+      <h1>ink-mouse</h1>
+      <div class="meta">Zero-dependency SVG companion · Vanilla / Web Component / Vue 3 / React</div>
+      <p>
+        打开「模拟正文」后可以测试鼠鼠作为博客背景时的可读性与透明度表现。整个 SVG 舞台层默认采用
+        pointer-events: none，不遮挡文字选中或任何链接点击。
+      </p>
+      <p>
+        光标移动靠近时会警觉并顺着边缘溜走；光标静止不动时不会退避，3 秒后它会带着问号小心凑过来嗅探，一旦光标再次移动就会立刻受惊窜逃。
+      </p>
+    </article>
+
+    <nav class="controls" data-ink-mouse-ignore aria-label="演示控制">
+      <div class="ctrl-group" role="group" aria-label="行为模式">
+        <button class="btn active" data-mode="flee">躲避鼠标</button>
+        <button class="btn" data-mode="follow">跟随鼠标</button>
+        <button class="btn" data-mode="wander">自由闲逛</button>
+      </div>
+
+      <span class="ctrl-divider"></span>
+
+      <label class="slider-label">
+        大小
+        <input id="scaleSlider" type="range" min="0.55" max="1.65" step="0.05" value="0.9" />
+      </label>
+
+      <label class="slider-label">
+        透明
+        <input id="opacitySlider" type="range" min="0.18" max="1" step="0.02" value="0.88" />
+      </label>
+
+      <span class="ctrl-divider"></span>
+
+      <div class="ctrl-group">
+        <button class="btn" id="btnAdd">+1 只</button>
+        <button class="btn" id="btnReset">重置</button>
+        <button class="btn" id="btnBlog">模拟正文</button>
+        <button class="btn" id="btnDebug">调试圈</button>
+        <button class="btn" id="btnTheme">深色</button>
+      </div>
+    </nav>
+
+    <script type="module" src="/demo/main.ts"></script>
+  </body>
+</html>
